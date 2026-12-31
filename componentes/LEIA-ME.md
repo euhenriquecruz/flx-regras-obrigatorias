@@ -2,7 +2,8 @@
 
 | Arquivo | Versão | O que faz |
 |---|---|---|
-| `flx-data.js` | 1 | data, hora, data com hora e mês: texto único com máscara e calendário do site |
+| `flx-data.js` | 1 | data, hora, data com hora e mês: texto único com máscara e calendário do site. Com `data-calendario-da-tela`, só troca o calendário de uma tela que já tem o texto e o botão dela |
+| `flx-data.css` | 1 | só para página com CSP `style-src 'self'`: o mesmo estilo, em arquivo. Gerado pelo teste (`--css`) |
 | `flx-campos.js` | 1 | dinheiro, porcentagem, decimal, inteiro, CPF, CNPJ, CEP, telefone, e-mail |
 | `flx-janela.js` | 1 | aviso, confirmação e pergunta do site; troca a lista do `<select>` e do `<datalist>` |
 

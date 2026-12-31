@@ -10,6 +10,10 @@
    aaaa-mm-dd e os eventos "input" e "change". O codigo da tela nao muda.
 
    Fora: data-nativo. So o calendario, sem o texto (a tela ja tem o texto dela): data-so-calendario, ou dentro de .data-cal.
+   A tela ja tem o texto e o botao dela, e so falta o calendario: data-calendario-da-tela no input; o botao da tela
+   chama input.showPicker(), que passa a abrir o nosso (se este arquivo nao carregar, abre o do navegador).
+   Projeto que proibe estilo escrito pelo JavaScript (CSP style-src 'self'): ponha o flx-data.css na pagina; com ele,
+   este arquivo nao cria o <style>.
    Cor de destaque: a variavel --flx-destaque (ou --accent) da pagina. ES5, sem dependencia, nada guardado no aparelho. */
 (function () {
   "use strict";
@@ -362,7 +366,12 @@
   var feitos = [];
   function ligar(el) {
     if (el.__flxd || !TIPOS[el.type] || el.hasAttribute("data-nativo") || !el.parentNode) return;
-    var r = el.__flxd = { el: el }, soCal = el.hasAttribute("data-so-calendario") || (el.closest && el.closest(".data-cal"));
+    var r = el.__flxd = { el: el };
+    if (el.hasAttribute("data-calendario-da-tela")) {      /* o valor, os eventos e o texto continuam com a tela */
+      el.showPicker = function () { r.bt = el.parentElement && el.parentElement.querySelector("button"); abrir(r); };
+      feitos.push(r); return;
+    }
+    var soCal = el.hasAttribute("data-so-calendario") || (el.closest && el.closest(".data-cal"));
     Object.defineProperty(el, "value", { configurable: true, enumerable: true, get: function () { return VALOR.get.call(el); },
       set: function (v) { VALOR.set.call(el, v); r.pendente = false; porNoCampo(r, d.activeElement !== r.txt); } });
     if (VDATA) Object.defineProperty(el, "valueAsDate", { configurable: true, enumerable: true, get: function () { return VDATA.get.call(el); },
@@ -394,7 +403,7 @@
     }
   }
   function ligarTudo() {
-    var s = d.createElement("style"); s.id = "flx-data-css"; s.textContent = CSS; d.head.appendChild(s);
+    if (!d.querySelector('link[href*="flx-data.css"]')) { var s = d.createElement("style"); s.id = "flx-data-css"; s.textContent = CSS; d.head.appendChild(s); }
     varrer();
     if (window.MutationObserver) new MutationObserver(function (l) {
       l.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && n.isConnected) varrer(n); }); });

@@ -10,6 +10,7 @@ PAGINA = """<!doctype html><html><head><meta name=viewport content="width=device
 <input type="datetime-local" id="c"> <input type="time" id="h"> <input type="month" id="m">
 <input type="date" id="esc" hidden> <input type="date" id="nat" data-nativo>
 <span class="data-cal" id="cx" style="padding:8px">icone<input type="date" id="so"></span>
+<span id="dt"><input type="text" id="dtx"><input type="date" id="tela" data-calendario-da-tela value="2026-12-10"><button type="button" onclick="document.getElementById('tela').showPicker()">abrir</button></span>
 <div id="novo"></div>
 <script>window.ev=[];["a","b","c","h","m","so"].forEach(function(i){["input","change"].forEach(function(t){document.getElementById(i).addEventListener(t,function(e){ev.push(i+":"+t+":"+e.target.value)})})})</script>
 </body></html>""" % (RAIZ / "flx-data.js").read_text(encoding="utf-8")
@@ -69,13 +70,22 @@ with sync_playwright() as pw:
     p.locator("#h + .flxd > .flxd-bt").click(); p.get_by_role("button", name="Hora 09").click(); p.get_by_role("button", name="Minuto 15").click(); checa("  escolher a hora na lista", val(p, "h"), "09:15")
     txt(p, "m").click(); p.keyboard.type("022027"); checa("mes", val(p, "m"), "2027-02")
     p.locator("#cx").click(position={"x": 4, "y": 8}); p.locator('.flxd-cx .flxd-pe button', has_text="Hoje").click(); checa("so o calendario (.data-cal)", len(val(p, "so")), 10)
+    p.locator("#dt button").click(); checa("a tela com texto e botao dela: abre o nosso", (p.locator(".flxd-cx .flxd-sel").inner_text(), p.locator("#tela + .flxd").count()), ("10", 0))
+    p.locator('[data-dia="2026-12-22"]').click(); checa("  e o valor volta para o campo da tela", val(p, "tela"), "2026-12-22")
     p.evaluate("""()=>{document.getElementById('novo').innerHTML='<input type="date" id="n" value="2026-01-02">'}"""); p.wait_for_timeout(50)
     checa("campo criado depois tambem entra", txt(p, "n").input_value(), "02/01/2026")
     for nome, w, h in (("celular", 360, 740), ("tablet em pe", 768, 1024), ("tablet deitado", 1024, 768)):
         c = nav.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True); q = c.new_page(); q.set_default_timeout(3000); q.set_content(PAGINA)
         q.locator("#a + .flxd > .flxd-bt").tap(); r = q.locator(".flxd-cx").bounding_box()
         checa(nome + ": calendario inteiro na tela e sem rolar de lado", (r["x"] >= 0 and r["x"] + r["width"] <= w and r["y"] >= 0 and r["y"] + r["height"] <= h + 1, q.evaluate("document.documentElement.scrollWidth<=innerWidth")), (True, True))
-        if len(sys.argv) > 1: q.screenshot(path="%s/data-%s.png" % (sys.argv[1], w))
+        if len(sys.argv) > 1 and sys.argv[1] != "--css": q.screenshot(path="%s/data-%s.png" % (sys.argv[1], w))
         q.locator('[data-dia="2026-12-15"]').tap(); checa("  tocar no dia preenche", val(q, "a"), "2026-12-15"); c.close()
+    css = p.evaluate("document.getElementById('flx-data-css').textContent"); arq = RAIZ / "flx-data.css"; cab = "/* flx-data.css: o estilo do flx-data.js, para a pagina com CSP style-src 'self'. Gerado: python componentes/testes/testar_data.py --css */\n"
+    if "--css" in sys.argv: arq.write_text(cab + css.replace("}.", "}\n.") + "\n", encoding="utf-8")
+    checa("flx-data.css igual ao estilo do flx-data.js", arq.exists() and arq.read_text(encoding="utf-8") == cab + css.replace("}.", "}\n.") + "\n", True)
+    k = nav.new_page(); k.route("**/*", lambda r: r.fulfill(body=(arq if r.request.url.endswith(".css") else RAIZ / "flx-data.js").read_text(encoding="utf-8"), content_type="text/css" if r.request.url.endswith(".css") else "text/javascript") if "flx-data" in r.request.url
+        else r.fulfill(body='<link rel="stylesheet" href="/flx-data.css"><input type="date" id="z" value="2026-12-10"><script src="/flx-data.js"></script>', content_type="text/html", headers={"Content-Security-Policy": "default-src 'self'; style-src 'self'; script-src 'self'"}))
+    viol = []; k.on("console", lambda m: viol.append(m.text) if m.type == "error" else None); k.goto("http://teste.local/"); k.locator("#z + .flxd > .flxd-bt").click()
+    checa("com CSP style-src 'self' e o flx-data.css", (k.locator(".flxd-cx").evaluate("e=>getComputedStyle(e).position"), [v for v in viol if "Security" in v]), ("fixed", []))
     checa("sem erro de JavaScript", erros, []); nav.close()
 print("RESULTADO:", "PASSOU" if not ruim else "FALHOU (%d)" % ruim); sys.exit(bool(ruim))
