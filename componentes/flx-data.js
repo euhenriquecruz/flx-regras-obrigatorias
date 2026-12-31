@@ -1,7 +1,7 @@
 /* flx-data.js, versao 1 (31/12/2026): data, hora, data com hora e mes SEM NADA do navegador.
    Fonte: repositorio flx-regras-obrigatorias, componentes/flx-data.js. Copie sem mudar; conserto se faz na fonte.
 
-   A tela continua escrevendo <input type="date"> (ou time, datetime-local, month). Este arquivo, sozinho:
+   A tela continua escrevendo o input type="date" (ou time, datetime-local, month). Este arquivo, sozinho:
    - poe no lugar UM campo de texto fluido: a pessoa digita so os numeros e as barras entram sozinhas (dd/mm/aaaa);
      tocar no campo seleciona tudo (digitar troca tudo, apagar apaga tudo); o Backspace apaga direto, passando
      pelas barras, sem parar em dia, mes e ano;
