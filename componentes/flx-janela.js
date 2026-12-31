@@ -1,4 +1,4 @@
-/* flx-janela.js, versao 1 (31/12/2026): avisos, perguntas e listas DO SITE, nunca as do navegador.
+/* flx-janela.js, versao 2 (31/12/2026): avisos, perguntas e listas DO SITE, nunca as do navegador.
    Fonte: repositorio flx-regras-obrigatorias, componentes/flx-janela.js. Copie sem mudar; conserto se faz na fonte.
 
    1) No lugar de alert / confirm / prompt:
@@ -14,6 +14,12 @@
   "use strict";
   if (window.FlxJanela) return;
   var d = document;
+  /* dedo: a ultima acao foi toque. No iPhone, dar foco a um <select> abre a lista DO APARELHO por cima da nossa, e dar foco
+     a um campo sobe o teclado: com o dedo, nada recebe foco sozinho. */
+  var dedo = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  d.addEventListener("pointerdown", function (e) { dedo = e.pointerType ? e.pointerType !== "mouse" : dedo; }, true);
+  d.addEventListener("keydown", function (e) { if (e.key === "Tab") dedo = false; }, true);
+  function largar() { var a = d.activeElement; if (a && a !== d.body && a.blur) a.blur(); }
 
   var CSS = [
     ".fxj{border:1px solid var(--border,rgba(255,255,255,.08));border-radius:20px;padding:0;background:var(--surface,#0d1120);color:var(--text,#e8ecf7);",
@@ -32,6 +38,7 @@
     ".fxj .fxj-b .fxj-ok{background:linear-gradient(135deg,var(--accent-forte,#2b5be8),var(--accent-forte2,#1d3fb8));border-color:transparent;color:#fff}",
     ".fxj .fxj-b .fxj-ok.fxj-perigo{background:var(--red,#ff5d62);color:#fff}",
     "@media (max-width:560px){.fxj .fxj-b button{flex:1 1 40%}}",
+    ".fxj button,.fxs button{touch-action:manipulation}.fxj h2:focus{outline:none}",      /* dois toques seguidos nao dao zoom */
     /* a lista */
     ".fxj.fxl{width:min(440px,94vw)}",
     ".fxl .fxj-c{padding:16px 14px 12px;gap:10px}",
@@ -45,8 +52,8 @@
     ".fxl .fxl-op .fxl-ck{flex:none;width:18px;text-align:center}",
     ".fxl .fxl-op .fxl-g{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#8e97b0);padding:10px 12px 4px}",
     ".fxl .fxl-vz{color:var(--muted,#8e97b0);padding:14px 12px;font-size:14px}",
-    "@media (max-width:640px){.fxj.fxl{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:20px 20px 0 0;max-height:80vh;border-bottom:0}",
-    ".fxl .fxj-c{max-height:80vh;padding-bottom:max(12px,env(safe-area-inset-bottom))}}",
+    "@media (max-width:640px){.fxj.fxl{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:20px 20px 0 0;max-height:80vh;max-height:80dvh;border-bottom:0}",
+    ".fxl .fxj-c{max-height:80vh;max-height:80dvh;padding-bottom:max(12px,env(safe-area-inset-bottom))}}",
     /* sugestoes do campo (no lugar do datalist) */
     ".fxs{position:fixed;z-index:2147483000;background:var(--surface,#0d1120);color:var(--text,#e8ecf7);border:1px solid var(--border,rgba(255,255,255,.12));",
     "border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.4);overflow:auto;overscroll-behavior:contain;padding:4px}",
@@ -172,7 +179,8 @@
     estilo();
     var multi = s.multiple, ops = [].slice.call(s.options);
     var dl = el("dialog", "fxj fxl"), c = el("div", "fxj-c");
-    c.appendChild(el("h2", null, rotuloDe(s)));
+    var tit = el("h2", null, rotuloDe(s)); c.appendChild(tit);
+    if (dedo) { largar(); tit.tabIndex = -1; tit.setAttribute("autofocus", ""); }      /* senao a busca pega o foco e sobe o teclado */
     var busca = null;
     if (ops.length > 8) {
       busca = el("input", "fxj-in"); busca.type = "search"; busca.placeholder = "Buscar"; busca.autocomplete = "off";
@@ -211,7 +219,7 @@
         ops.forEach(function (op, k) { var v = !!marcados[k]; if (op.selected !== v) { op.selected = v; mudou = true; } });
       } else if (i != null && i >= 0 && s.selectedIndex !== i) { s.selectedIndex = i; mudou = true; }
       dl.close(); dl.remove(); aberta = null;
-      try { s.focus({ preventScroll: true }); } catch (e) {}
+      if (dedo) largar(); else try { s.focus({ preventScroll: true }); } catch (e) {}
       if (mudou) {
         s.dispatchEvent(new Event("input", { bubbles: true }));
         s.dispatchEvent(new Event("change", { bubbles: true }));
@@ -242,7 +250,7 @@
     try { dl.showModal(); } catch (e) { dl.setAttribute("open", ""); }
     var sel = itens.filter(function (x) { return x.b && marcados[x.i]; })[0];
     if (sel) sel.b.scrollIntoView({ block: "center" });
-    if (busca && !matchMedia("(pointer: coarse)").matches) busca.focus();
+    if (dedo) { try { tit.focus({ preventScroll: true }); } catch (e) {} } else if (busca) busca.focus();
     else if (sel) sel.b.focus({ preventScroll: true });
   }
   function doSelect(t) {
@@ -270,6 +278,14 @@
     if (e.cancelable) e.preventDefault();
     abrirLista(s);
   }, { capture: true, passive: false });
+  // tocar no nome do campo (o <label>) chega ao select como clique e abriria a lista do aparelho
+  d.addEventListener("click", function (e) {
+    var l = e.target && e.target.closest ? e.target.closest("label") : null, s = l && l.control;
+    if (!s || s.tagName !== "SELECT" || s.contains(e.target) || !doSelect(s) || (e.target.closest("a,button,input,textarea"))) return;
+    e.preventDefault(); if (dedo) abrirLista(s); else s.focus();
+  }, true);
+  // outro codigo, ou a seta do teclado do iPhone, pos o foco no select: larga antes de a lista do aparelho abrir
+  d.addEventListener("focusin", function (e) { if (dedo && doSelect(e.target) === e.target) e.target.blur(); }, true);
   // teclado: Enter, espaco ou Alt+seta abrem a lista (as setas sozinhas continuam trocando a opcao)
   d.addEventListener("keydown", function (e) {
     var s = doSelect(e.target); if (!s || s !== e.target) return;

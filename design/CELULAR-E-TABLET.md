@@ -42,6 +42,10 @@ Teste também com dado real no tamanho: nome comprido, valor de milhões, lista 
 ## M4. Campo sem zoom
 Campo com letra menor que 16 px faz o iPhone dar zoom ao tocar, e a tela fica fora do lugar. Nunca bloquear o zoom da pessoa (`user-scalable=no`) para resolver isso.
 
+**Foco no iPhone:** dar foco por código a um `<select>` ou a uma data abre a lista ou o calendário **do aparelho**, e a um campo de texto sobe o teclado. Com o dedo (`pointer: coarse`), janela que abre ou fecha não dá foco a campo nenhum. Botões e campos com `touch-action: manipulation`, senão dois toques seguidos dão zoom. Conferir no motor do Safari (WebKit), não só no Chromium.
+
+**Formulário com mais de um assunto:** cada assunto em um quadro com título (ex.: mensalidade em um, implantação em outro), e o nome do campo diz de qual é. No celular a janela sobe de baixo, com Cancelar e Salvar sempre à vista.
+
 ## M5. Dedo, teclado e recorte da tela
 - Alvo de 44 px, com espaço entre um e outro. Nada que dependa de passar o mouse.
 - `inputmode` certo em cada campo. Com o teclado aberto, o campo e o Salvar continuam à vista.

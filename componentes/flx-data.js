@@ -1,4 +1,4 @@
-/* flx-data.js, versao 1 (31/12/2026): data, hora, data com hora e mes SEM NADA do navegador.
+/* flx-data.js, versao 2 (31/12/2026): data, hora, data com hora e mes SEM NADA do navegador.
    Fonte: repositorio flx-regras-obrigatorias, componentes/flx-data.js. Copie sem mudar; conserto se faz na fonte.
 
    A tela continua escrevendo o input type="date" (ou time, datetime-local, month). Este arquivo, sozinho:
@@ -41,13 +41,14 @@
     ".flxd-orig{display:none!important}" +
     ".flxd{position:relative;display:inline-flex;align-items:center;max-width:100%;min-width:0;box-sizing:border-box;vertical-align:middle}" +
     ".flxd[hidden]{display:none!important}" +
+    ".flxd-txt,.flxd-bt,.flxd-cx,.flxd-cx button{touch-action:manipulation}" +
     ".flxd>.flxd-txt{width:100%;min-width:0;margin:0;box-sizing:border-box;padding-right:38px!important}" +
     ".flxd>.flxd-bt{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:34px;height:34px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:9px;background:none;color:inherit;opacity:.75;display:grid;place-items:center;cursor:pointer;box-shadow:none}" +
     ".flxd>.flxd-bt:hover,.flxd>.flxd-bt:focus-visible{opacity:1;background:rgba(128,128,128,.18)}" +
     ".flxd>.flxd-bt[disabled]{opacity:.35;cursor:default}" +
     ".flxd.flxd-ruim>.flxd-txt{outline:2px solid #e5484d!important;outline-offset:-1px}" +
     ".flxd-erro{position:absolute;left:0;top:calc(100% + 4px);z-index:60;width:max-content;max-width:min(280px,80vw);padding:6px 10px;border-radius:8px;background:#b42328;color:#fff;font:600 12.5px/1.35 inherit;font-family:inherit;white-space:normal;pointer-events:none}" +
-    ".flxd-cx{position:fixed;z-index:2147483200;box-sizing:border-box;width:308px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:12px;border-radius:16px;border:1px solid rgba(128,128,128,.35);box-shadow:0 18px 48px rgba(0,0,0,.4);font-size:15px;line-height:1.2;text-align:center;-webkit-user-select:none;user-select:none}" +
+    ".flxd-cx{position:fixed;z-index:2147483200;box-sizing:border-box;width:308px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:12px;border-radius:16px;border:1px solid rgba(128,128,128,.35);box-shadow:0 18px 48px rgba(0,0,0,.4);font-size:15px;line-height:1.2;text-align:center;-webkit-user-select:none;user-select:none}" +
     ".flxd-cx button{min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer;height:40px}" +
     ".flxd-cx button:hover,.flxd-cx button:focus-visible{background:rgba(128,128,128,.2);outline:none}" +
     ".flxd-cx button[disabled]{opacity:.3;cursor:default;background:none}" +
@@ -389,6 +390,12 @@
       .observe(el, { attributes: true, attributeFilter: ["disabled", "readonly", "hidden", "style", "class", "required", "value"] });
     feitos.push(r);
   }
+  /* a tela cria o campo e ja poe o foco nele, antes de este arquivo trocar: o iPhone abria o calendario DELE */
+  var FOCO = HTMLElement.prototype.focus;
+  P.focus = function (o) {
+    if (!this.__flxd && this.isConnected && TIPOS[this.type]) { ligar(this); if (this.__flxd) return this.focus(o); }
+    return FOCO.call(this, o);
+  };
   function varrer(raiz) {
     raiz = raiz || d;
     if (raiz.matches && raiz.matches(SEL)) ligar(raiz);
@@ -422,6 +429,6 @@
       d.addEventListener("click", engole, true); setTimeout(function () { d.removeEventListener("click", engole, true); }, 500);
     }, true);
   }
-  window.FlxData = { versao: 1, ligar: varrer, recolorir: function () { cuidar(true); }, ler: lerTexto, mascara: function (tipo, v) { return mascara(TIPOS[tipo], v); } };
+  window.FlxData = { versao: 2, ligar: varrer, recolorir: function () { cuidar(true); }, ler: lerTexto, mascara: function (tipo, v) { return mascara(TIPOS[tipo], v); } };
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", ligarTudo); else ligarTudo();
 })();
