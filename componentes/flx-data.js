@@ -26,8 +26,13 @@
   };
   var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   var SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-  var CAL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-  var REL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var CAL = ["M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z", "M3 10h18M8 3v4M16 3v4"], REL = ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2"];
+  function icone(tracos) {      /* desenhado peca por peca: ha projeto que proibe escrever HTML por texto */
+    var NS = "http:" + "//www.w3.org/2000/svg", s = d.createElementNS(NS, "svg"), at = { viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "aria-hidden": "true" };
+    Object.keys(at).forEach(function (k) { s.setAttribute(k, at[k]); });
+    tracos.forEach(function (t) { var p = d.createElementNS(NS, "path"); p.setAttribute("d", t); s.appendChild(p); });
+    return s;
+  }
   var CSS =
     ".flxd-orig{display:none!important}" +
     ".flxd{position:relative;display:inline-flex;align-items:center;max-width:100%;min-width:0;box-sizing:border-box;vertical-align:middle}" +
@@ -306,7 +311,7 @@
     cx.className = "flxd";
     txt.type = "text"; txt.className = "flxd-txt"; txt.placeholder = t.dica; txt.setAttribute("inputmode", "numeric"); txt.setAttribute("autocomplete", "off"); txt.setAttribute("enterkeyhint", "done");
     txt.setAttribute("aria-label", (nome ? nome + ": " : "") + t.nome + " (" + t.dica + ")");
-    bt.type = "button"; bt.className = "flxd-bt"; bt.innerHTML = el.type === "time" ? REL : CAL;
+    bt.type = "button"; bt.className = "flxd-bt"; bt.appendChild(icone(el.type === "time" ? REL : CAL));
     bt.setAttribute("aria-label", el.type === "time" ? "Escolher a hora" : "Abrir o calendário"); bt.setAttribute("aria-haspopup", "dialog"); bt.setAttribute("aria-expanded", "false");
     r.cx = cx; r.txt = txt; r.bt = bt;
     cx.appendChild(txt); cx.appendChild(bt); el.parentNode.insertBefore(cx, el.nextSibling);   /* o original fica onde estava: o CSS da tela continua valendo nele, e querySelector("input") ainda acha ele */

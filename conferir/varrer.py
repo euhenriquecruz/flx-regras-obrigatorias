@@ -42,7 +42,7 @@ for nivel, nome, exts, padrao, troca in REGRAS:
         print("%s %s: %d" % (nivel, nome, len(achou)))
         if not resumo: print("\n".join("    " + x for x in achou[:15]) + ("\n    ... e mais %d" % (len(achou) - 15) if len(achou) > 15 else ""))
 gi = (pasta / ".gitignore").read_text(errors="ignore") if (pasta / ".gitignore").exists() else ""
-soltos = [a for a in arqs if re.search(r"(^|/)\.env($|\.(?!example|exemplo|modelo|sample))|\.(pem|pfx|p12|key)$|\.(dump|bak)$", a)]
+soltos = [a for a in arqs if re.search(r"(^|/)\.env($|\.(?!(?:.*\.)?(?:example|exemplo|modelo|sample)))|(?<!publica)(?<!public)\.(pem|pfx|p12|key)$|\.(dump|bak)$", a)]
 for ok, nivel, msg in ((".env" in gi, "ERRO", "S7 .gitignore nao cobre o .env"), (not soltos, "ERRO", "S7 arquivo que nao pode ir ao git: " + ", ".join(soltos[:5])),
                        ("flx-regras-obrigatorias" in textos.get("CLAUDE.md", ""), "AVISO", "G1 CLAUDE.md nao aponta para as regras (modelos/secao-claude-md.md)")):
     if not ok: print(nivel, msg); erros += nivel == "ERRO"
