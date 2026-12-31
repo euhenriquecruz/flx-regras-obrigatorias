@@ -79,7 +79,7 @@
     return m[3] + "/" + m[2] + "/" + m[1] + (tipo === "datetime-local" ? " " + (m[4] || "00:00") : "");
   }
   /* o que esta escrito -> { v, erro, falta } ; v "" = vazio, incompleto ou errado */
-  function ler(el, texto) {
+  function lerTexto(el, texto) {
     var tipo = el.type, t = TIPOS[tipo], n = so(texto), v = "";
     if (!n) return { v: "", erro: "" };
     if (n.length < total(t)) return { v: "", erro: t.falta, falta: true };
@@ -149,7 +149,7 @@
     if (tipo !== "time" && !v) { if (ma && isoDe(base) > ma) base = dataDe(ma) || base; if (mi && isoDe(base) < mi) base = dataDe(mi) || base; }
     var mes = new Date(base.getFullYear(), base.getMonth(), 1), visao = tipo === "month" ? "meses" : tipo === "time" ? "hora" : "dias", foco = isoDe(base);
     function dentro(x) { return !(mi && x < mi.slice(0, x.length)) && !(ma && x > ma.slice(0, x.length)); }
-    function por(x) { fechar(true); gravar(r, x, true); mostrar(r, true); }
+    function por(x) { fechar(true); gravar(r, x, true); porNoCampo(r, true); }
     function limpar(no) { while (no.firstChild) no.removeChild(no.firstChild); }
     function pe(hoje) {
       var f = div("flxd-pe");
@@ -253,10 +253,10 @@
     r.erro = d.createElement("span"); r.erro.className = "flxd-erro"; r.erro.setAttribute("role", "alert"); r.erro.textContent = erro;
     r.cx.appendChild(r.erro);
   }
-  function mostrar(r, forcar) {
+  function porNoCampo(r, forcar) {
     if (!r.txt) return;
     var v = VALOR.get.call(r.el);
-    if (!forcar && d.activeElement === r.txt && ler(r.el, r.txt.value).v === v) return;
+    if (!forcar && d.activeElement === r.txt && lerTexto(r.el, r.txt.value).v === v) return;
     r.txt.value = paraTexto(r.el.type, v); marcar(r, "");
   }
 
@@ -302,7 +302,7 @@
   function digitou(r) {
     var txt = r.txt, t = TIPOS[r.el.type], antes = so(txt.value.slice(0, txt.selectionStart == null ? txt.value.length : txt.selectionStart)).length, novo = mascara(t, txt.value);
     if (novo !== txt.value) { txt.value = novo; if (d.activeElement === txt) cursor(txt, antes); }
-    var x = ler(r.el, novo);
+    var x = lerTexto(r.el, novo);
     gravar(r, x.v, !!x.v || !novo);
     marcar(r, x.falta ? "" : x.erro);
   }
@@ -352,11 +352,11 @@
     });
     function sair() {
       if (/^\d\d\/\d\d\/\d\d$/.test(txt.value) && el.type === "date") txt.value = txt.value.slice(0, 6) + "20" + txt.value.slice(6);   /* 31/12/26 */
-      var x = ler(el, txt.value); gravar(r, x.v, true); marcar(r, x.erro);
+      var x = lerTexto(el, txt.value); gravar(r, x.v, true); marcar(r, x.erro);
     }
     txt.addEventListener("blur", sair);
     bt.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); if (aberto && aberto.r === r) fechar(true); else abrir(r); });
-    mostrar(r, true);
+    porNoCampo(r, true);
   }
 
   var feitos = [];
@@ -364,9 +364,9 @@
     if (el.__flxd || !TIPOS[el.type] || el.hasAttribute("data-nativo") || !el.parentNode) return;
     var r = el.__flxd = { el: el }, soCal = el.hasAttribute("data-so-calendario") || (el.closest && el.closest(".data-cal"));
     Object.defineProperty(el, "value", { configurable: true, enumerable: true, get: function () { return VALOR.get.call(el); },
-      set: function (v) { VALOR.set.call(el, v); r.pendente = false; mostrar(r, d.activeElement !== r.txt); } });
+      set: function (v) { VALOR.set.call(el, v); r.pendente = false; porNoCampo(r, d.activeElement !== r.txt); } });
     if (VDATA) Object.defineProperty(el, "valueAsDate", { configurable: true, enumerable: true, get: function () { return VDATA.get.call(el); },
-      set: function (v) { VDATA.set.call(el, v); mostrar(r, true); } });
+      set: function (v) { VDATA.set.call(el, v); porNoCampo(r, true); } });
     el.showPicker = function () { abrir(r); };
     el.setAttribute("tabindex", "-1");
     if (soCal) {
@@ -374,9 +374,9 @@
       el.parentElement.addEventListener("click", function (ev) { ev.preventDefault(); abrir(r); });
     } else campo(r);
     /* alguem de fora mudou o campo (outro codigo, o preenchimento do teste): o texto acompanha */
-    function fora() { if (!r.proprio) { r.pendente = false; mostrar(r, true); } }
+    function fora() { if (!r.proprio) { r.pendente = false; porNoCampo(r, true); } }
     el.addEventListener("input", fora); el.addEventListener("change", fora);
-    if (r.txt && window.MutationObserver) new MutationObserver(function () { espelhar(r); mostrar(r); })
+    if (r.txt && window.MutationObserver) new MutationObserver(function () { espelhar(r); porNoCampo(r); })
       .observe(el, { attributes: true, attributeFilter: ["disabled", "readonly", "hidden", "style", "class", "required", "value"] });
     feitos.push(r);
   }
@@ -393,7 +393,7 @@
       if (r.txt && (tudo === true || (!r.medido && r.cx.offsetWidth))) vestir(r);      /* nasceu escondido: mede quando aparece */
     }
   }
-  function iniciar() {
+  function ligarTudo() {
     var s = d.createElement("style"); s.id = "flx-data-css"; s.textContent = CSS; d.head.appendChild(s);
     varrer();
     if (window.MutationObserver) new MutationObserver(function (l) {
@@ -402,7 +402,7 @@
     setInterval(cuidar, 500);
     var espera; window.addEventListener("resize", function () { posicionar(); clearTimeout(espera); espera = setTimeout(function () { cuidar(true); }, 200); });
     d.addEventListener("scroll", function (ev) { if (aberto && !aberto.cx.contains(ev.target)) posicionar(); }, true);
-    d.addEventListener("reset", function () { setTimeout(function () { feitos.forEach(function (r) { mostrar(r, true); }); }, 0); }, true);
+    d.addEventListener("reset", function () { setTimeout(function () { feitos.forEach(function (r) { porNoCampo(r, true); }); }, 0); }, true);
     /* tocar fora fecha, e esse toque nao aciona o que esta embaixo */
     d.addEventListener("pointerdown", function (ev) {
       if (!aberto || aberto.cx.contains(ev.target) || aberto.perto.contains(ev.target)) return;
@@ -413,6 +413,6 @@
       d.addEventListener("click", engole, true); setTimeout(function () { d.removeEventListener("click", engole, true); }, 500);
     }, true);
   }
-  window.FlxData = { versao: 1, ligar: varrer, recolorir: function () { cuidar(true); }, ler: ler, mascara: function (tipo, v) { return mascara(TIPOS[tipo], v); } };
-  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+  window.FlxData = { versao: 1, ligar: varrer, recolorir: function () { cuidar(true); }, ler: lerTexto, mascara: function (tipo, v) { return mascara(TIPOS[tipo], v); } };
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", ligarTudo); else ligarTudo();
 })();
