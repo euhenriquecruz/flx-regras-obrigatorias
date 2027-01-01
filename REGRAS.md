@@ -4,9 +4,11 @@ O código (C1, D3, S5...) serve para citar a regra em commit e revisão. O detal
 
 ## Campos ([detalhe](campos/CAMPOS.md))
 - **C1. Data é um texto só.** A pessoa digita os números e a máscara põe as barras: `dd/mm/aaaa`, ano com 4 dígitos. Apagar passa direto por dia, mês e ano; tocar no campo e apagar limpa tudo. O calendário é do site. Nunca o campo de data do navegador. O mesmo para hora (`hh:mm`), data com hora e mês.
-- **C2. Campo de número só aceita número.** Letra nem entra, e o celular abre o teclado numérico. Nunca `type="number"`.
+- **C2. Campo de número só aceita número.** Letra nem entra, e o celular abre o teclado numérico. Nunca `type="number"`. **Exceção: CNPJ e "CPF ou CNPJ" (C4).**
 - **C3. Dinheiro e porcentagem como no app do banco:** entram pela direita, com vírgula e ponto automáticos (`R$ 1.234,56`, `12,50%`).
-- **C4. CPF, CNPJ, CEP e telefone têm máscara e conferência** (dígito do CPF e do CNPJ, DDD que existe). CNPJ aceita letra: a Receita emite assim desde 31/07/2026.
+- **C4. CPF, CNPJ, CEP e telefone têm máscara e conferência** (dígito do CPF e do CNPJ, DDD que existe), com o aviso assim que o número fica completo.
+  - Só CPF: só números, teclado **numérico**.
+  - Só CNPJ, ou "CPF ou CNPJ": teclado **normal**, porque o CNPJ novo tem letra (desde 31/07/2026). Letra só nas **12 primeiras** posições; as **2 últimas** são sempre números. O CNPJ com letra também tem dígito verificador, e é conferido.
 - **C5. CEP e CNPJ preenchem o resto** (endereço, razão social), e a pessoa pode corrigir.
 - **C6. O erro aparece embaixo do campo,** dizendo o que fazer, sem apagar o que foi digitado.
 - **C7. O servidor confere tudo de novo.** A máscara é ajuda, não é proteção.
