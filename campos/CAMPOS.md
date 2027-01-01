@@ -45,6 +45,8 @@ Peças prontas: `componentes/flx-data.js` (data, hora, calendário) e `component
 ## C4. Documentos e telefone
 - CPF e CNPJ conferem o dígito na hora e no servidor.
 - **CNPJ com letras:** desde 31/07/2026 a Receita emite CNPJ novo com letras e números nas 12 primeiras posições; os 2 últimos continuam números, e os antigos não mudam. O campo, o banco (texto de 14) e as integrações precisam aceitar. Travar só em números impede cadastrar empresa nova. Fonte: [Receita Federal](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf).
+- **Teclado do celular:** campo só de CPF abre o de números. CNPJ e "CPF ou CNPJ" ficam com o teclado normal, porque o CNPJ novo pode ter letra.
+- **Cartão:** o código de segurança tem 3 números; só o American Express (cartão que começa com 34 ou 37) tem 4. O campo aceita o quarto apenas nesse caso.
 - Telefone: DDD que existe, 10 ou 11 números. `+55` e o `0` da frente saem sozinhos ao colar.
 
 ## C5. Preenchimento automático
